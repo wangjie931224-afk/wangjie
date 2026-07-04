@@ -288,6 +288,7 @@ function goToPage(path: string) {
           role="button"
           @click="goToPage(entry.path)"
           @keydown.enter="goToPage(entry.path)"
+          @keydown.space.prevent="goToPage(entry.path)"
         >
           <div
             class="w-10 h-10 rounded-lg flex items-center justify-center mb-3"

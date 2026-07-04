@@ -121,6 +121,10 @@ types/               # 全局 TypeScript 类型声明
 - 应用启动时从 `public/platform-config.json` 加载配置（`getPlatformConfig`），挂载到 `app.config.globalProperties.$config`
 - 包含：标题、布局模式、主题色、侧边栏、标签页、页脚等配置
 - `responsive-storage` 支持响应式本地存储，配置变更实时生效
+- 所有对话和文档都使用中文
+- 代码注释使用中文
+- 错误提示使用中文
+- 文档统一使用中文 Markdown 格式
 
 ### 全局 Vite 环境变量
 

@@ -6,6 +6,82 @@ defineOptions({
   name: "Welcome"
 });
 
+// ---------- ECharts ----------
+import echarts from "@/plugins/echarts";
+import type { ECharts } from "echarts/core";
+
+// ---------- 柱状图 ----------
+const barChartRef = ref<HTMLDivElement>();
+let barChart: ECharts | null = null;
+
+function initBarChart() {
+  if (!barChartRef.value) return;
+  barChart = echarts.init(barChartRef.value);
+  barChart.setOption({
+    tooltip: {
+      trigger: "axis",
+      axisPointer: { type: "shadow" }
+    },
+    grid: {
+      left: "3%",
+      right: "4%",
+      bottom: "3%",
+      top: "10%",
+      containLabel: true
+    },
+    xAxis: {
+      type: "category",
+      data: [
+        "1月",
+        "2月",
+        "3月",
+        "4月",
+        "5月",
+        "6月",
+        "7月",
+        "8月",
+        "9月",
+        "10月",
+        "11月",
+        "12月"
+      ],
+      axisLine: { lineStyle: { color: "var(--el-border-color)" } },
+      axisLabel: { color: "var(--el-text-color-secondary)" }
+    },
+    yAxis: {
+      type: "value",
+      splitLine: {
+        lineStyle: { color: "var(--el-border-color-lighter)", type: "dashed" }
+      },
+      axisLabel: { color: "var(--el-text-color-secondary)" }
+    },
+    series: [
+      {
+        type: "bar",
+        data: [
+          820, 932, 901, 1290, 1330, 1520, 1680, 1420, 1560, 1780, 1890, 2100
+        ],
+        itemStyle: {
+          borderRadius: [4, 4, 0, 0],
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: "#409EFF" },
+            { offset: 1, color: "#337ECC" }
+          ])
+        },
+        barWidth: "50%"
+      }
+    ]
+  });
+}
+
+onMounted(() => {
+  initBarChart();
+});
+
+onUnmounted(() => {
+  barChart?.dispose();
+});
+
 // ---------- 图标 ----------
 import UserFilled from "~icons/ep/user-filled";
 import TrendCharts from "~icons/ep/trend-charts";
@@ -86,6 +162,14 @@ const statCards: StatCard[] = [
         </div>
       </div>
     </div>
+    <!-- 图表区域 -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      <!-- 柱状图 -->
+      <div class="chart-card">
+        <h3 class="text-base font-semibold mb-4">月度访问趋势</h3>
+        <div ref="barChartRef" class="h-[300px]" />
+      </div>
+    </div>
   </div>
 </template>
 
@@ -100,5 +184,12 @@ const statCards: StatCard[] = [
 
 .stat-card:hover {
   box-shadow: 0 2px 12px rgb(0 0 0 / 8%);
+}
+
+.chart-card {
+  padding: 20px;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
 }
 </style>

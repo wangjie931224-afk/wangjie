@@ -7,6 +7,8 @@ defineOptions({
   name: "Welcome"
 });
 
+const router = useRouter();
+
 // ---------- ECharts ----------
 import echarts from "@/plugins/echarts";
 import type { ECharts } from "echarts/core";
@@ -77,7 +79,7 @@ function initBarChart() {
 
 // ---------- 环形图 ----------
 const pieChartRef = ref<HTMLDivElement>();
-let pieChart: echarts.ECharts | null = null;
+let pieChart: ECharts | null = null;
 
 function initPieChart() {
   if (!pieChartRef.value) return;
@@ -117,12 +119,19 @@ function initPieChart() {
   });
 }
 
+function handleResize() {
+  barChart?.resize();
+  pieChart?.resize();
+}
+
 onMounted(() => {
   initBarChart();
   initPieChart();
+  window.addEventListener("resize", handleResize);
 });
 
 onUnmounted(() => {
+  window.removeEventListener("resize", handleResize);
   barChart?.dispose();
   pieChart?.dispose();
 });
@@ -175,8 +184,6 @@ const statCards: StatCard[] = [
     colorClass: "text-purple-500"
   }
 ];
-
-const router = useRouter();
 
 // ---------- 快捷入口 ----------
 interface QuickEntry {
@@ -277,7 +284,10 @@ function goToPage(path: string) {
           v-for="entry in quickEntries"
           :key="entry.title"
           class="entry-card"
+          tabindex="0"
+          role="button"
           @click="goToPage(entry.path)"
+          @keydown.enter="goToPage(entry.path)"
         >
           <div
             class="w-10 h-10 rounded-lg flex items-center justify-center mb-3"

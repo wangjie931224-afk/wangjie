@@ -74,12 +74,56 @@ function initBarChart() {
   });
 }
 
+// ---------- 环形图 ----------
+const pieChartRef = ref<HTMLDivElement>();
+let pieChart: echarts.ECharts | null = null;
+
+function initPieChart() {
+  if (!pieChartRef.value) return;
+  pieChart = echarts.init(pieChartRef.value);
+  pieChart.setOption({
+    tooltip: {
+      trigger: "item",
+      formatter: "{b}: {c} ({d}%)"
+    },
+    legend: {
+      bottom: 0,
+      textStyle: { color: "var(--el-text-color-regular)" }
+    },
+    series: [
+      {
+        type: "pie",
+        radius: ["60%", "80%"],
+        center: ["50%", "45%"],
+        avoidLabelOverlap: false,
+        itemStyle: {
+          borderRadius: 4,
+          borderColor: "var(--el-bg-color)",
+          borderWidth: 3
+        },
+        label: { show: false },
+        emphasis: {
+          label: { show: true, fontSize: 14, fontWeight: "bold" }
+        },
+        data: [
+          { value: 40, name: "直接访问", itemStyle: { color: "#409EFF" } },
+          { value: 30, name: "搜索引擎", itemStyle: { color: "#67C23A" } },
+          { value: 20, name: "外部推荐", itemStyle: { color: "#E6A23C" } },
+          { value: 10, name: "其他", itemStyle: { color: "#909399" } }
+        ]
+      }
+    ]
+  });
+}
+
 onMounted(() => {
   initBarChart();
+  initPieChart();
 });
 
 onUnmounted(() => {
   barChart?.dispose();
+  pieChart?.dispose();
 });
 
 // ---------- 图标 ----------
@@ -168,6 +212,11 @@ const statCards: StatCard[] = [
       <div class="chart-card">
         <h3 class="text-base font-semibold mb-4">月度访问趋势</h3>
         <div ref="barChartRef" class="h-[300px]" />
+      </div>
+      <!-- 环形图 -->
+      <div class="chart-card">
+        <h3 class="text-base font-semibold mb-4">用户来源分布</h3>
+        <div ref="pieChartRef" class="h-[300px]" />
       </div>
     </div>
   </div>

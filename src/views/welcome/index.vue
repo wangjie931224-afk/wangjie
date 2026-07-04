@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, type Component } from "vue";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
+import { useRouter } from "vue-router";
 
 defineOptions({
   name: "Welcome"
@@ -131,6 +132,9 @@ import UserFilled from "~icons/ep/user-filled";
 import TrendCharts from "~icons/ep/trend-charts";
 import Bell from "~icons/ep/bell";
 import List from "~icons/ep/list";
+import Lock from "~icons/ep/lock";
+import Document from "~icons/ep/document";
+import Setting from "~icons/ep/setting";
 
 // ---------- 统计卡片数据 ----------
 interface StatCard {
@@ -171,6 +175,52 @@ const statCards: StatCard[] = [
     colorClass: "text-purple-500"
   }
 ];
+
+const router = useRouter();
+
+// ---------- 快捷入口 ----------
+interface QuickEntry {
+  title: string;
+  desc: string;
+  icon: Component;
+  path: string;
+  colorClass: string;
+}
+
+const quickEntries: QuickEntry[] = [
+  {
+    title: "用户管理",
+    desc: "管理系统用户",
+    icon: UserFilled as Component,
+    path: "/system/user",
+    colorClass: "text-blue-500"
+  },
+  {
+    title: "按钮权限",
+    desc: "按钮级别权限控制",
+    icon: Lock as Component,
+    path: "/permission/button",
+    colorClass: "text-green-500"
+  },
+  {
+    title: "页面权限",
+    desc: "页面级别权限控制",
+    icon: Document as Component,
+    path: "/permission/page",
+    colorClass: "text-orange-500"
+  },
+  {
+    title: "系统设置",
+    desc: "主题与布局配置",
+    icon: Setting as Component,
+    path: "/redirect",
+    colorClass: "text-purple-500"
+  }
+];
+
+function goToPage(path: string) {
+  router.push(path);
+}
 </script>
 
 <template>
@@ -219,6 +269,33 @@ const statCards: StatCard[] = [
         <div ref="pieChartRef" class="h-[300px]" />
       </div>
     </div>
+    <!-- 快捷入口 -->
+    <div>
+      <h3 class="text-base font-semibold mb-4">快捷入口</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div
+          v-for="entry in quickEntries"
+          :key="entry.title"
+          class="entry-card"
+          @click="goToPage(entry.path)"
+        >
+          <div
+            class="w-10 h-10 rounded-lg flex items-center justify-center mb-3"
+            :class="
+              entry.colorClass.replace('text-', 'bg-').replace('-500', '-50')
+            "
+          >
+            <component
+              :is="useRenderIcon(entry.icon)"
+              class="text-xl"
+              :class="entry.colorClass"
+            />
+          </div>
+          <p class="text-sm font-medium">{{ entry.title }}</p>
+          <p class="text-xs text-gray-400 mt-1">{{ entry.desc }}</p>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -240,5 +317,19 @@ const statCards: StatCard[] = [
   background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
+}
+
+.entry-card {
+  padding: 20px;
+  cursor: pointer;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.entry-card:hover {
+  box-shadow: 0 4px 16px rgb(0 0 0 / 10%);
+  transform: translateY(-2px);
 }
 </style>

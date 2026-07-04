@@ -10,6 +10,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 文档：https://pure-admin.cn/
 - 预览：https://pure-admin-thin.netlify.app/#/login
 
+## 语言规范
+
+- 所有对话和文档使用中文
+- 代码注释使用中文
+- 错误提示使用中文
+- 文档统一使用中文 Markdown 格式
+
 ## 技术栈
 
 - **框架**: Vue 3.5 + TypeScript 5.9 + Vite 7
@@ -49,7 +56,7 @@ pnpm clean:cache            # 清理 pnpm 缓存并重建依赖
 
 ```
 src/
-├── api/             # API 接口定义（user, routes）
+├── api/             # API 接口定义（user, routes, system）
 ├── assets/          # 静态资源（iconfont, svg, 图片）
 ├── components/      # 全局可复用组件（Re* 系列）
 │   ├── ReAuth/      # 按钮权限组件 <Auth>
@@ -67,6 +74,8 @@ src/
 │   ├── hooks/       # 布局相关 hooks
 │   └── components/  # 布局子组件（sidebar, navbar, tag, content, setting, search, notice, panel, footer, frame）
 ├── plugins/         # 插件注册（echarts, elementPlus）
+│   ├── echarts.ts   # ECharts 按需引入配置（BarChart/PieChart/LineChart + 常用组件）
+│   └── elementPlus.ts # Element Plus 注册
 ├── router/          # 路由
 │   ├── modules/     # 静态路由模块（自动导入，remaining.ts 除外）
 │   ├── utils.ts     # 路由处理工具（动态路由生成、权限过滤、层级拍平）
@@ -79,7 +88,7 @@ src/
 │   ├── http/        # HTTP 封装（PureHttp 类，含请求/响应拦截、自动 token 刷新）
 │   ├── progress/    # NProgress 进度条
 │   └── localforage/ # IndexedDB 封装
-└── views/           # 页面：login, welcome, error(403/404/500), permission
+└── views/           # 页面：login, welcome（首页仪表盘）, error(403/404/500), permission, system/user
 build/               # Vite 构建配置（plugins, cdn, compress, optimize, utils）
 mock/                # Mock 数据（vite-plugin-fake-server，支持生产环境）
 types/               # 全局 TypeScript 类型声明
@@ -115,6 +124,15 @@ types/               # 全局 TypeScript 类型声明
   - 自动注入 `Authorization: Bearer <token>` 头部
   - 白名单（`/login`、`/refresh-token`）跳过 token 注入
   - 取消请求检测（`isCancelRequest` 标记）
+
+### ECharts 使用
+
+- **注意**：ECharts 插件（`src/plugins/echarts.ts`）在 `main.ts` 中**已注释未注册**，不能使用全局 `$echarts`
+- **正确用法**：`import echarts from "@/plugins/echarts"`（默认导出），该文件已按需注册 BarChart、PieChart、LineChart 及 TooltipComponent、LegendComponent、GridComponent 等
+- 通过 `echarts.init(domRef)` 初始化，`onUnmounted` 中调用 `dispose()`
+- **主题切换**：使用 `useDark`（来自 `@pureadmin/utils`）+ `watch` 监听，切换时重新 `setOption` 使 CSS 变量生效
+- **容器缩放**：使用 `ResizeObserver` 监听图表容器（侧边栏折叠不会触发 `window.resize`）
+- 参考实现：`src/views/welcome/index.vue`
 
 ### 全局配置
 

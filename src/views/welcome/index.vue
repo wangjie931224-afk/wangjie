@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, type Component } from "vue";
+import { ref, onMounted, onUnmounted, watch, type Component } from "vue";
+import { useDark } from "@pureadmin/utils";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { useRouter } from "vue-router";
 
@@ -17,10 +18,8 @@ import type { ECharts } from "echarts/core";
 const barChartRef = ref<HTMLDivElement>();
 let barChart: ECharts | null = null;
 
-function initBarChart() {
-  if (!barChartRef.value) return;
-  barChart = echarts.init(barChartRef.value);
-  barChart.setOption({
+function getBarChartOption() {
+  return {
     tooltip: {
       trigger: "axis",
       axisPointer: { type: "shadow" }
@@ -74,17 +73,21 @@ function initBarChart() {
         barWidth: "50%"
       }
     ]
-  });
+  };
+}
+
+function initBarChart() {
+  if (!barChartRef.value) return;
+  barChart = echarts.init(barChartRef.value);
+  barChart.setOption(getBarChartOption());
 }
 
 // ---------- 环形图 ----------
 const pieChartRef = ref<HTMLDivElement>();
 let pieChart: ECharts | null = null;
 
-function initPieChart() {
-  if (!pieChartRef.value) return;
-  pieChart = echarts.init(pieChartRef.value);
-  pieChart.setOption({
+function getPieChartOption() {
+  return {
     tooltip: {
       trigger: "item",
       formatter: "{b}: {c} ({d}%)"
@@ -116,24 +119,45 @@ function initPieChart() {
         ]
       }
     ]
-  });
+  };
 }
 
-function handleResize() {
-  barChart?.resize();
-  pieChart?.resize();
+function initPieChart() {
+  if (!pieChartRef.value) return;
+  pieChart = echarts.init(pieChartRef.value);
+  pieChart.setOption(getPieChartOption());
 }
+
+const { isDark } = useDark();
+
+let resizeObserver: ResizeObserver | null = null;
 
 onMounted(() => {
   initBarChart();
   initPieChart();
-  window.addEventListener("resize", handleResize);
+
+  resizeObserver = new ResizeObserver(() => {
+    barChart?.resize();
+    pieChart?.resize();
+  });
+
+  if (barChartRef.value) {
+    resizeObserver.observe(barChartRef.value);
+  }
+  if (pieChartRef.value) {
+    resizeObserver.observe(pieChartRef.value);
+  }
 });
 
 onUnmounted(() => {
-  window.removeEventListener("resize", handleResize);
+  resizeObserver?.disconnect();
   barChart?.dispose();
   pieChart?.dispose();
+});
+
+watch(isDark, () => {
+  barChart?.setOption(getBarChartOption(), { notMerge: true });
+  pieChart?.setOption(getPieChartOption(), { notMerge: true });
 });
 
 // ---------- 图标 ----------

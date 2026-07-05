@@ -19,6 +19,7 @@ import dayIcon from "@/assets/svg/day.svg?component";
 import darkIcon from "@/assets/svg/dark.svg?component";
 import Lock from "~icons/ri/lock-fill";
 import User from "~icons/ri/user-3-fill";
+import ArrowRight from "~icons/ep/right";
 
 defineOptions({
   name: "Login"
@@ -127,9 +128,14 @@ useEventListener(document, "keydown", ({ code }) => {
         <!-- 标题 -->
         <div class="login-title">
           <Motion>
+            <div class="login-logo">
+              <span>🏙️</span>
+            </div>
+          </Motion>
+          <Motion :delay="60">
             <h2>智慧城市数字孪生平台</h2>
           </Motion>
-          <Motion :delay="80">
+          <Motion :delay="100">
             <p>Smart City Digital Twin Platform</p>
           </Motion>
         </div>
@@ -180,7 +186,10 @@ useEventListener(document, "keydown", ({ code }) => {
               @click="onLogin(ruleFormRef)"
             >
               <span v-if="loading">登 录 中...</span>
-              <span v-else>登 录</span>
+              <span v-else class="btn-text">
+                登 录
+                <component :is="useRenderIcon(ArrowRight)" class="btn-arrow" />
+              </span>
             </button>
           </Motion>
         </el-form>

@@ -18,6 +18,19 @@ interface PulsePoint {
   phase: number; // 正弦波相位偏移
 }
 
+/** 数据流星 */
+interface ShootingStar {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  length: number;
+  alpha: number;
+  maxAlpha: number;
+  life: number;
+  maxLife: number;
+}
+
 /** 粒子网络配置 */
 interface ParticleConfig {
   /** 粒子数量 */
@@ -67,13 +80,17 @@ export class ParticleNetwork {
   private ctx: CanvasRenderingContext2D;
   private particles: Particle[] = [];
   private pulsePoints: PulsePoint[] = [];
+  private shootingStars: ShootingStar[] = [];
   private config: ParticleConfig;
   private animationId: number | null = null;
   private container: HTMLElement;
   private resizeObserver: ResizeObserver;
+  private darkMode: boolean;
+  private lastStarSpawn = 0;
 
   constructor(container: HTMLElement, darkMode = true) {
     this.container = container;
+    this.darkMode = darkMode;
     this.config = { ...(darkMode ? DARK_CONFIG : LIGHT_CONFIG) };
 
     // 创建 Canvas 并插入到容器
@@ -262,6 +279,135 @@ export class ParticleNetwork {
     });
   }
 
+  /** 绘制城市天际线剪影 */
+  private drawCitySilhouette(): void {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const ctx = this.ctx;
+    const baseY = h - 20;
+    const alpha = this.darkMode ? 0.08 : 0.06;
+
+    ctx.fillStyle = this.darkMode
+      ? `rgba(0, 120, 220, ${alpha})`
+      : `rgba(0, 80, 160, ${alpha})`;
+
+    // 随机生成的建筑轮廓（使用正弦组合制造不规则感）
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    const segments = 40;
+    const segW = w / segments;
+    for (let i = 0; i <= segments; i++) {
+      const x = i * segW;
+      // 用多种正弦波叠加产生不规则天际线
+      const noise =
+        Math.sin(i * 0.7 + 1.2) * 0.3 +
+        Math.sin(i * 0.31 + 3.1) * 0.25 +
+        Math.sin(i * 1.8 + 0.5) * 0.15;
+      const buildingHeight = (noise * 0.5 + 0.5) * 60 + 20;
+      const y = baseY - buildingHeight;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // 高层建筑亮边（顶部细线）
+    ctx.strokeStyle = this.darkMode
+      ? "rgba(0, 180, 255, 0.12)"
+      : "rgba(0, 100, 200, 0.08)";
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  }
+
+  /** 生成数据流星 */
+  private spawnShootingStar(): void {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const angle = Math.PI / 4 + (Math.random() - 0.5) * 0.5; // 45° ± 0.25 rad
+    const speed = 4 + Math.random() * 6;
+    const life = 60 + Math.random() * 40; // 60-100 帧
+
+    this.shootingStars.push({
+      x: Math.random() * w * 0.8,
+      y: Math.random() * h * 0.4,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      length: 40 + Math.random() * 60,
+      alpha: 0,
+      maxAlpha: 0.3 + Math.random() * 0.4,
+      life: 0,
+      maxLife: life
+    });
+  }
+
+  /** 更新数据流星 */
+  private updateShootingStars(timestamp: number): void {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    // 每 2-5 秒生成一颗新流星
+    if (timestamp - this.lastStarSpawn > 2000 + Math.random() * 3000) {
+      this.lastStarSpawn = timestamp;
+      this.spawnShootingStar();
+    }
+
+    // 更新已有流星
+    for (let i = this.shootingStars.length - 1; i >= 0; i--) {
+      const star = this.shootingStars[i];
+      star.x += star.vx;
+      star.y += star.vy;
+      star.life++;
+
+      // 渐入渐出
+      if (star.life < star.maxLife * 0.2) {
+        star.alpha = star.maxAlpha * (star.life / (star.maxLife * 0.2));
+      } else if (star.life > star.maxLife * 0.7) {
+        star.alpha =
+          star.maxAlpha *
+          (1 - (star.life - star.maxLife * 0.7) / (star.maxLife * 0.3));
+      } else {
+        star.alpha = star.maxAlpha;
+      }
+
+      // 超出屏幕或生命周期结束则移除
+      if (star.x > w + 100 || star.y > h + 100 || star.life >= star.maxLife) {
+        this.shootingStars.splice(i, 1);
+      }
+    }
+
+    // 最多同时存在 5 颗流星
+    while (this.shootingStars.length > 5) {
+      this.shootingStars.shift();
+    }
+  }
+
+  /** 绘制数据流星 */
+  private drawShootingStars(): void {
+    const ctx = this.ctx;
+    this.shootingStars.forEach(star => {
+      const endX = star.x - star.vx * (star.length / 8);
+      const endY = star.y - star.vy * (star.length / 8);
+
+      // 拖尾渐变
+      const gradient = ctx.createLinearGradient(star.x, star.y, endX, endY);
+      gradient.addColorStop(0, `rgba(100, 200, 255, ${star.alpha})`);
+      gradient.addColorStop(1, "rgba(100, 200, 255, 0)");
+
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(star.x, star.y);
+      ctx.lineTo(endX, endY);
+      ctx.stroke();
+
+      // 头部亮点
+      ctx.fillStyle = `rgba(180, 230, 255, ${star.alpha})`;
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
   /** 渲染一帧 */
   private render = (timestamp: number): void => {
     const w = window.innerWidth;
@@ -272,18 +418,22 @@ export class ParticleNetwork {
     ctx.fillStyle = this.config.bgColor;
     ctx.fillRect(0, 0, w, h);
 
-    // 绘制层级：网格 → 粒子连线 → 粒子点 → 光晕脉冲
+    // 绘制层级：网格 → 城市剪影 → 粒子连线 → 粒子点 → 光晕脉冲 → 数据流星
     this.drawGrid();
+    this.drawCitySilhouette();
     this.updateParticles();
     this.drawLines();
     this.drawParticles();
     this.drawPulsePoints(timestamp);
+    this.updateShootingStars(timestamp);
+    this.drawShootingStars();
 
     this.animationId = requestAnimationFrame(this.render);
   };
 
   /** 切换主题 */
   setTheme(darkMode: boolean): void {
+    this.darkMode = darkMode;
     this.config = { ...(darkMode ? DARK_CONFIG : LIGHT_CONFIG) };
   }
 

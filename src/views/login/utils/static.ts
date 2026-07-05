@@ -1,5 +1,5 @@
-import bg from "@/assets/login/bg.png";
-import avatar from "@/assets/login/avatar.svg?component";
-import illustration from "@/assets/login/illustration.svg?component";
-
-export { bg, avatar, illustration };
+// 旧登录页静态资源（bg/avatar/illustration）已废弃
+// 保留文件以便存量引用不报错，导出统一置空
+export const bg = "";
+export const avatar = "";
+export const illustration = "";

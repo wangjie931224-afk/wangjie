@@ -18,20 +18,23 @@
   pointer-events: none;
 }
 
-/* 玻璃面板 */
+/* 玻璃面板 — 亮色默认 */
 .login-panel {
   pointer-events: auto;
   width: 400px;
   padding: 40px;
-  background: rgba(10, 20, 40, 0.75);
+  background: rgba(255, 255, 255, 0.65);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(0, 150, 255, 0.25);
+  border: 1px solid rgba(0, 120, 210, 0.2);
   border-radius: 4px;
   position: relative;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
 }
 
-/* 标题区域 */
+/* 标题 — 亮色 */
 .login-title {
   text-align: center;
   margin-bottom: 32px;
@@ -40,50 +43,56 @@
 .login-title h2 {
   font-size: 24px;
   font-weight: 700;
-  color: #0088ff;
+  color: #0066cc;
   margin: 0 0 6px 0;
-  text-shadow: 0 0 20px rgba(0, 150, 255, 0.6);
+  text-shadow: 0 0 16px rgba(0, 100, 200, 0.2);
   letter-spacing: 2px;
+  transition:
+    color 0.3s,
+    text-shadow 0.3s;
 }
 
 .login-title p {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(0, 0, 0, 0.4);
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 4px;
+  transition: color 0.3s;
 }
 
-/* 自定义输入框覆盖 Element Plus 默认样式 */
+/* 输入框 — 亮色 */
 .login-panel :deep(.el-input__wrapper) {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 2px;
   box-shadow: none;
   transition:
     border-color 0.3s,
-    box-shadow 0.3s;
+    box-shadow 0.3s,
+    background 0.3s;
 }
 
 .login-panel :deep(.el-input__wrapper:hover) {
-  border-color: rgba(0, 150, 255, 0.4);
+  border-color: rgba(0, 120, 210, 0.4);
 }
 
 .login-panel :deep(.el-input__wrapper.is-focus) {
-  border-color: rgba(0, 150, 255, 0.6);
-  box-shadow: 0 0 12px rgba(0, 150, 255, 0.3);
+  border-color: rgba(0, 120, 210, 0.6);
+  box-shadow: 0 0 12px rgba(0, 120, 210, 0.2);
 }
 
 .login-panel :deep(.el-input__inner) {
-  color: #e0e6f0;
+  color: #333;
+  transition: color 0.3s;
 }
 
 .login-panel :deep(.el-input__inner::placeholder) {
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(0, 0, 0, 0.3);
 }
 
 .login-panel :deep(.el-input__prefix-inner .el-icon) {
-  color: rgba(0, 180, 255, 0.5);
+  color: rgba(0, 120, 200, 0.5);
 }
 
 /* 登录按钮 */
@@ -96,7 +105,7 @@
   letter-spacing: 4px;
   border: none;
   border-radius: 2px;
-  background: linear-gradient(135deg, #0066cc, #0088ff);
+  background: linear-gradient(135deg, #0052a3, #0066cc);
   color: #fff;
   cursor: pointer;
   transition:
@@ -105,7 +114,7 @@
 }
 
 .login-btn:hover {
-  box-shadow: 0 0 25px rgba(0, 136, 255, 0.5);
+  box-shadow: 0 0 25px rgba(0, 100, 200, 0.4);
   transform: translateY(-1px);
 }
 
@@ -113,16 +122,17 @@
   transform: translateY(0);
 }
 
-/* 底部版权 */
+/* 底部版权 — 亮色 */
 .login-footer {
   position: fixed;
   bottom: 24px;
   left: 0;
   right: 0;
   text-align: center;
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(0, 0, 0, 0.35);
   font-size: 12px;
   z-index: 1;
+  transition: color 0.3s;
 }
 
 /* 主题切换按钮 — 右上角 */
@@ -131,6 +141,59 @@
   right: 20px;
   top: 12px;
   z-index: 2;
+}
+
+/* ========= 暗色主题 ========= */
+html.dark .login-panel {
+  background: rgba(10, 20, 40, 0.75);
+  border-color: rgba(0, 150, 255, 0.25);
+}
+
+html.dark .login-title h2 {
+  color: #0088ff;
+  text-shadow: 0 0 20px rgba(0, 150, 255, 0.6);
+}
+
+html.dark .login-title p {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+html.dark .login-panel :deep(.el-input__wrapper) {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html.dark .login-panel :deep(.el-input__wrapper:hover) {
+  border-color: rgba(0, 150, 255, 0.4);
+}
+
+html.dark .login-panel :deep(.el-input__wrapper.is-focus) {
+  border-color: rgba(0, 150, 255, 0.6);
+  box-shadow: 0 0 12px rgba(0, 150, 255, 0.3);
+}
+
+html.dark .login-panel :deep(.el-input__inner) {
+  color: #e0e6f0;
+}
+
+html.dark .login-panel :deep(.el-input__inner::placeholder) {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+html.dark .login-panel :deep(.el-input__prefix-inner .el-icon) {
+  color: rgba(0, 180, 255, 0.5);
+}
+
+html.dark .login-btn {
+  background: linear-gradient(135deg, #0066cc, #0088ff);
+}
+
+html.dark .login-btn:hover {
+  box-shadow: 0 0 25px rgba(0, 136, 255, 0.5);
+}
+
+html.dark .login-footer {
+  color: rgba(255, 255, 255, 0.3);
 }
 
 /* 响应式 */

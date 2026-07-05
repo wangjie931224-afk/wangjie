@@ -38,7 +38,8 @@ interface ParticleConfig {
   pulseCount: number;
 }
 
-const DEFAULT_CONFIG: ParticleConfig = {
+/** 暗色主题配置 */
+const DARK_CONFIG: ParticleConfig = {
   particleCount: 180,
   particleColor: "rgba(0, 180, 255, 0.6)",
   lineColor: "rgba(0, 150, 255, 0.1)",
@@ -46,6 +47,18 @@ const DEFAULT_CONFIG: ParticleConfig = {
   gridColor: "rgba(0, 150, 255, 0.05)",
   bgColor: "#0a0f1e",
   pulseColor: "rgba(0, 200, 255, 0.4)",
+  pulseCount: 6
+};
+
+/** 亮色主题配置 */
+const LIGHT_CONFIG: ParticleConfig = {
+  particleCount: 180,
+  particleColor: "rgba(0, 120, 200, 0.5)",
+  lineColor: "rgba(0, 100, 200, 0.08)",
+  maxDistance: 150,
+  gridColor: "rgba(0, 100, 200, 0.04)",
+  bgColor: "#f0f4f8",
+  pulseColor: "rgba(0, 150, 220, 0.25)",
   pulseCount: 6
 };
 
@@ -59,9 +72,9 @@ export class ParticleNetwork {
   private container: HTMLElement;
   private resizeObserver: ResizeObserver;
 
-  constructor(container: HTMLElement, config?: Partial<ParticleConfig>) {
+  constructor(container: HTMLElement, darkMode = true) {
     this.container = container;
-    this.config = { ...DEFAULT_CONFIG, ...config };
+    this.config = { ...(darkMode ? DARK_CONFIG : LIGHT_CONFIG) };
 
     // 创建 Canvas 并插入到容器
     this.canvas = document.createElement("canvas");
@@ -268,6 +281,11 @@ export class ParticleNetwork {
 
     this.animationId = requestAnimationFrame(this.render);
   };
+
+  /** 切换主题 */
+  setTheme(darkMode: boolean): void {
+    this.config = { ...(darkMode ? DARK_CONFIG : LIGHT_CONFIG) };
+  }
 
   /** 启动动画循环 */
   start(): void {

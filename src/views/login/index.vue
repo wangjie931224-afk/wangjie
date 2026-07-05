@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted } from "vue";
+import { ref, reactive, onMounted, onUnmounted, watch } from "vue";
 import Motion from "./utils/motion";
 import { useRouter } from "vue-router";
 import { message } from "@/utils/message";
@@ -45,12 +45,16 @@ const ruleForm = reactive({
 let particleNetwork: ParticleNetwork | null = null;
 
 onMounted(() => {
-  // 粒子引擎挂载到 #app 元素
   const appEl = document.getElementById("app");
   if (appEl) {
-    particleNetwork = new ParticleNetwork(appEl);
+    particleNetwork = new ParticleNetwork(appEl, dataTheme.value);
     particleNetwork.start();
   }
+});
+
+// 监听主题切换，同步更新粒子引擎
+watch(dataTheme, darkMode => {
+  particleNetwork?.setTheme(darkMode);
 });
 
 onUnmounted(() => {
